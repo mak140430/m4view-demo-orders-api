@@ -1,0 +1,3 @@
+erp:
+  host: "erp-qa.example.com"
+  clientSecret: "qa-secret-123"

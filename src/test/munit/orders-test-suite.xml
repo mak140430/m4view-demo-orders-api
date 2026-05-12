@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools">
+	<munit:test name="create-order-happy-path" doc:id="t-1">
+		<munit:behavior>
+			<munit-tools:mock-when processor="http:request" doc:id="t-2">
+				<munit-tools:with-attributes><munit-tools:with-attribute attributeName="doc:name" whereValue="Create order in ERP" /></munit-tools:with-attributes>
+				<munit-tools:then-return><munit-tools:payload value='#[{"id": "ERP-1042"}]' mediaType="application/json" /></munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit:set-event doc:id="t-3">
+				<munit:payload value='#[{"orderNumber": "SO-1001", "customer": {"id": "C-77", "tier": "VIP"}, "items": [{"sku": "A-1", "qty": 2, "price": 19.5}, {"sku": "B-7", "qty": 1, "price": 120}]}]' mediaType="application/json" />
+			</munit:set-event>
+		</munit:behavior>
+		<munit:execution><flow-ref name="orders:create-order" doc:id="t-4" /></munit:execution>
+	</munit:test>
+</mule>

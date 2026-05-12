@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<flow name="orders-api-main" doc:id="o-main">
+		<http:listener doc:name="POST /orders" doc:id="o-1" config-ref="api-httpListenerConfig" path="/orders" allowedMethods="POST">
+			<http:response statusCode="#[vars.httpStatus default 201]" />
+			<http:error-response statusCode="#[vars.httpStatus default 500]" />
+		</http:listener>
+		<flow-ref doc:name="Create order" doc:id="o-2" name="orders:create-order" />
+		<error-handler>
+			<on-error-propagate type="HTTP:CONNECTIVITY, RETRY_EXHAUSTED" doc:name="ERP unavailable" doc:id="o-11">
+				<set-variable variableName="httpStatus" value="502" doc:name="502" doc:id="o-13" />
+				<logger level="ERROR" doc:name="Log ERP error" doc:id="o-12" message="#[error.description]" />
+			</on-error-propagate>
+			<on-error-propagate type="HTTP:BAD_REQUEST" doc:name="Rejected by the ERP" doc:id="o-14">
+				<set-variable variableName="httpStatus" value="400" doc:name="400" doc:id="o-15" />
+			</on-error-propagate>
+		</error-handler>
+	</flow>
+	<sub-flow name="orders:create-order" doc:id="o-create">
+		<logger level="INFO" doc:name="Start Logger" doc:id="o-3" message="#['Creating order ' ++ (payload.orderNumber default '')]" />
+		<set-variable variableName="orderNumber" value="#[payload.orderNumber]" doc:name="Save orderNumber" doc:id="o-4" />
+		<choice doc:name="Customer type?" doc:id="o-5">
+			<otherwise>
+				<logger level="DEBUG" doc:name="Standard pricing" doc:id="o-6" />
+			</otherwise>
+		</choice>
+		<ee:transform doc:name="Build ERP order" doc:id="o-7">
+			<ee:message><ee:set-payload resource="dwl/build-erp-order.dwl" /></ee:message>
+		</ee:transform>
+		<until-successful maxRetries="3" millisBetweenRetries="2000" doc:name="Until Successful" doc:id="o-8">
+			<http:request method="POST" doc:name="Create order in ERP" doc:id="o-9" config-ref="erp-request-config" path="/api/orders" />
+		</until-successful>
+		<ee:transform doc:name="Build response" doc:id="o-10">
+			<ee:message><ee:set-payload resource="dwl/order-response.dwl" /></ee:message>
+		</ee:transform>
+	</sub-flow>
+</mule>
