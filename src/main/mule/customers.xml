@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<flow name="customers-sync" doc:id="c-main">
+		<scheduler doc:name="Every 15 minutes" doc:id="c-1"><scheduling-strategy><fixed-frequency frequency="15" timeUnit="MINUTES" /></scheduling-strategy></scheduler>
+		<http:request method="GET" doc:name="Changed customers" doc:id="c-2" config-ref="erp-request-config" path="/api/customers/changes" />
+		<foreach doc:name="For Each customer" doc:id="c-3" collection="#[payload.items]">
+			<ee:transform doc:name="Map customer" doc:id="c-4">
+				<ee:message><ee:set-payload resource="dwl/map-customer.dwl" /></ee:message>
+			</ee:transform>
+			<scatter-gather doc:name="Scatter-Gather" doc:id="c-5">
+				<route><http:request method="PUT" doc:name="Update CRM" doc:id="c-6" config-ref="erp-request-config" path="/crm/customers" /></route>
+				<route><http:request method="PUT" doc:name="Update billing" doc:id="c-7" config-ref="erp-request-config" path="/billing/customers" /></route>
+			</scatter-gather>
+		</foreach>
+		<logger level="INFO" doc:name="Done" doc:id="c-8" message="#['Synced ' ++ sizeOf(payload) ++ ' customers']" />
+	</flow>
+</mule>
