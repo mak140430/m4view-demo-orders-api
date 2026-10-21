@@ -9,5 +9,6 @@ output application/json
     quantity: $.qty,
     price: $.price
   },
+  currency: payload.currency default "EUR",
   total: sum(payload.items map ($.qty * $.price))
 }
