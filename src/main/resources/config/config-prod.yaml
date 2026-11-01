@@ -1,3 +1,6 @@
 erp:
   host: "erp.example.com"
   clientSecret: "![nN4fQx0lV2kP8sTq1yR7Zw==]"
+discount:
+  vip:
+    rate: "0.1"

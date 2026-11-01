@@ -23,6 +23,11 @@
 		<logger level="INFO" doc:name="Start Logger" doc:id="o-3" message="#['Creating order ' ++ (payload.orderNumber default '')]" />
 		<set-variable variableName="orderNumber" value="#[payload.orderNumber]" doc:name="Save orderNumber" doc:id="o-4" />
 		<choice doc:name="Customer type?" doc:id="o-5">
+				<when expression="#[payload.customer.tier == 'VIP']">
+					<ee:transform doc:name="Apply VIP discount" doc:id="o-vip">
+						<ee:message><ee:set-payload resource="dwl/apply-discount.dwl" /></ee:message>
+					</ee:transform>
+				</when>
 			<otherwise>
 				<logger level="DEBUG" doc:name="Standard pricing" doc:id="o-6" />
 			</otherwise>
