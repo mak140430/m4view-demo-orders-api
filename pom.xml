@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
-  <groupId>com.example</groupId><artifactId>orders-api</artifactId><version>1.0.0</version><packaging>mule-application</packaging>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.example</groupId>
+  <artifactId>orders-api</artifactId>
+  <version>1.0.0</version>
+  <packaging>mule-application</packaging>
+
+  <properties>
+    <app.runtime>4.6.0</app.runtime>
+    <mule.maven.plugin.version>4.2.0</mule.maven.plugin.version>
+    <munit.version>3.2.0</munit.version>
+  </properties>
 </project>
