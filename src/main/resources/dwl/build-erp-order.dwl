@@ -7,7 +7,8 @@ output application/json
   lines: payload.items map {
     sku: $.sku,
     quantity: $.qty,
-    price: $.price
+    price: $.price,
+    discounted: payload.customer.tier == "VIP"
   },
   currency: payload.currency default "EUR",
   total: sum(payload.items map ($.qty * $.price))
