@@ -30,7 +30,7 @@
 		<ee:transform doc:name="Build ERP order" doc:id="o-7">
 			<ee:message><ee:set-payload resource="dwl/build-erp-order.dwl" /></ee:message>
 		</ee:transform>
-		<until-successful maxRetries="3" millisBetweenRetries="2000" doc:name="Until Successful" doc:id="o-8">
+		<until-successful maxRetries="5" millisBetweenRetries="2000" doc:name="Until Successful" doc:id="o-8">
 			<http:request method="POST" doc:name="Create order in ERP" doc:id="o-9" config-ref="erp-request-config" path="/api/orders" />
 		</until-successful>
 		<ee:transform doc:name="Build response" doc:id="o-10">
