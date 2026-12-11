@@ -9,5 +9,6 @@ output application/json
     quantity: $.qty,
     price: $.price
   },
-  total: sum(payload.items map ($.qty * $.price))
+  taxRate: 0.08,
+  total: round(sum(payload.items map ($.qty * $.price)) * 100) / 100
 }
